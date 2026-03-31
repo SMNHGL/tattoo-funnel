@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beratungsgespräch – Die Tattoo-Akademie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #0a0a0a;
+      min-height: 100%;
+      font-family: 'Outfit', sans-serif;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── OVERLAY MODAL (wenn als Popup verwendet) ── */
+    .funnel-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .funnel-overlay.hidden { display: none; }
+
+    .funnel-modal {
+      background: #0e0e0e;
+      border: 1px solid #1e1e1e;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      overflow-y: auto;
+      position: relative;
+      scrollbar-width: none;
+    }
+
+    .funnel-modal::-webkit-scrollbar { display: none; }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: 1px solid #2a2a2a;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      color: #666;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      z-index: 10;
+      line-height: 1;
+    }
+
+    .close-btn:hover { border-color: #555; color: #fff; }
+
+    /* ── FUNNEL INNER ── */
+    .funnel-inner {
+      padding: 48px 40px 56px;
+    }
+
+    @media (max-width: 480px) {
+      .funnel-inner { padding: 40px 24px 48px; }
+    }
+
+    .logo-bar {
+      text-align: center;
+      margin-bottom: 36px;
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      color: #555;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-bar-wrap {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 44px;
+    }
+
+    .prog-seg {
+      flex: 1;
+      height: 2px;
+      background: #1e1e1e;
+      border-radius: 2px;
+      transition: background 0.4s ease;
+    }
+
+    .prog-seg.done   { background: #fff; }
+    .prog-seg.active { background: #666; }
+
+    /* ── TYPOGRAPHY ── */
+    .step-label {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: #555;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .step-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 700;
+      line-height: 1.12;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .step-sub {
+      font-size: 14px;
+      color: #777;
+      line-height: 1.65;
+      margin-bottom: 36px;
+      font-weight: 300;
+    }
+
+    /* ── OPTION CARDS ── */
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 400px) {
+      .option-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-card {
+      border: 1px solid #1e1e1e;
+      border-radius: 10px;
+      padding: 18px 16px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #111;
+      position: relative;
+      user-select: none;
+    }
+
+    .option-card:hover  { border-color: #444; background: #141414; }
+    .option-card.selected { border-color: #fff; background: #141414; }
+
+    .option-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 11px;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .option-icon  { font-size: 20px; margin-bottom: 10px; }
+    .option-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: 4px;
+    }
+    .option-desc  { font-size: 11px; color: #666; font-weight: 300; line-height: 1.5; }
+
+    /* ── TAGS ── */
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+
+    .tag {
+      border: 1px solid #1e1e1e;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 12px;
+      color: #999;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .tag:hover    { border-color: #444; color: #fff; }
+    .tag.selected { border-color: #fff; color: #fff; background: #141414; }
+
+    /* ── INPUTS ── */
+    .input-group { margin-bottom: 16px; }
+
+    .input-label {
+      font-size: 10px;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 8px;
+      display: block;
+      font-weight: 500;
+    }
+
+    .funnel-input {
+      width: 100%;
+      background: #111;
+      border: 1px solid #1e1e1e;
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .funnel-input:focus       { border-color: #444; }
+    .funnel-input::placeholder { color: #333; }
+    .funnel-input.error       { border-color: #c0392b; }
+
+    .err-msg {
+      font-size: 11px;
+      color: #c0392b;
+      margin-top: 5px;
+      display: none;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      width: 100%;
+      background: #fff;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      padding: 16px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .btn-primary:hover    { background: #e8e8e8; transform: translateY(-1px); }
+    .btn-primary:active   { transform: translateY(0); }
+    .btn-primary:disabled { background: #222; color: #555; cursor: not-allowed; transform: none; }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: #444;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      padding: 14px 0 0;
+      display: block;
+      text-align: center;
+      width: 100%;
+      transition: color 0.2s;
+    }
+
+    .btn-back:hover { color: #aaa; }
+
+    .calendly-btn {
+      display: block;
+      width: 100%;
+      background: #fff;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      padding: 16px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      margin-top: 4px;
+    }
+
+    .calendly-btn:hover { background: #e8e8e8; transform: translateY(-1px); }
+
+    /* ── TRUST ── */
+    .trust-row {
+      display: flex;
+      gap: 0;
+      justify-content: center;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid #161616;
+    }
+
+    .trust-item {
+      flex: 1;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .trust-item:not(:last-child) {
+      border-right: 1px solid #1e1e1e;
+    }
+
+    .trust-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .trust-txt {
+      font-size: 9px;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: 3px;
+    }
+
+    /* ── SUCCESS ── */
+    .success-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+      font-size: 22px;
+    }
+
+    .divider-text {
+      text-align: center;
+      font-size: 10px;
+      color: #444;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin: 24px 0;
+      position: relative;
+    }
+
+    .divider-text::before,
+    .divider-text::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 36%;
+      height: 1px;
+      background: #1e1e1e;
+    }
+
+    .divider-text::before { left: 0; }
+    .divider-text::after  { right: 0; }
+
+    /* ── ANIMATIONS ── */
+    .fade-in {
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── TRIGGER BUTTON (für Standalone-Page) ── */
+    .page-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    .trigger-btn {
+      background: #fff;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      padding: 18px 36px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .trigger-btn:hover { background: #e8e8e8; transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+
+  <!--
+  ═══════════════════════════════════════════════════════
+  VERWENDUNG IN FRAMER / ALS STANDALONE
+
+  Option A – Standalone Seite:
+    Einfach diese Datei hosten. Der Button öffnet das Modal.
+
+  Option B – In Framer als Embed:
+    1. Framer → Component → Embed
+    2. Nur den <div id="funnel-overlay">...</div> Block
+       plus das <script> einfügen.
+    3. Den Trigger-Button in Framer selbst bauen und
+       openFunnel() per onClick aufrufen.
+
+  Calendly-Link:
+    Suche nach "DEIN_CALENDLY_LINK" und ersetze mit
+    deiner echten Calendly-URL.
+  ═══════════════════════════════════════════════════════
+  -->
+
+  <!-- Trigger-Button (nur für Standalone-Demo) -->
+  <div class="page-trigger">
+    <button class="trigger-btn" onclick="openFunnel()">
+      Jetzt Beratungsgespräch vereinbaren
+    </button>
+  </div>
+
+  <!-- ── FUNNEL OVERLAY MODAL ── -->
+  <div id="funnel-overlay" class="funnel-overlay hidden" role="dialog" aria-modal="true" aria-label="Beratungsgespräch vereinbaren">
+    <div class="funnel-modal" id="funnel-modal">
+      <button class="close-btn" onclick="closeFunnel()" aria-label="Schließen">✕</button>
+
+      <div class="funnel-inner">
+        <div class="logo-bar">Die Tattoo-Akademie</div>
+        <div class="progress-bar-wrap" id="prog"></div>
+        <div id="step-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── CONFIG ──────────────────────────────────────────
+    const CALENDLY_URL = 'https://calendly.com/dietattooakademie/30min';
+    // ────────────────────────────────────────────────────
+
+    const STEPS = [
+      { id: 'level',    label: 'Schritt 1 von 5', heading: 'Was ist dein\nLevel?',    sub: 'Erzähl uns von dir – damit wir das Gespräch optimal auf dich abstimmen können.' },
+      { id: 'goals',    label: 'Schritt 2 von 5', heading: 'Was ist dein\nZiel?',     sub: 'Was möchtest du mit der Ausbildung erreichen? Mehreres möglich.' },
+      { id: 'timeline', label: 'Schritt 3 von 5', heading: 'Wann willst\ndu starten?', sub: 'So können wir dir passende Termine anbieten.' },
+      { id: 'contact',  label: 'Schritt 4 von 5', heading: 'Wie erreichen\nwir dich?', sub: 'Nur für das Beratungsgespräch. Kein Spam, keine Weitergabe.' },
+      { id: 'success',  label: 'Schritt 5 von 5', heading: 'Dein Termin\nwartet.', sub: '' }
+    ];
+
+    const data = { level: null, goals: [], timeline: null, name: '', email: '', phone: '' };
+    let current = 0;
+
+    function openFunnel() {
+      current = 0;
+      data.level = null; data.goals = []; data.timeline = null;
+      data.name = ''; data.email = ''; data.phone = '';
+      document.getElementById('funnel-overlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderStep();
+    }
+
+    function closeFunnel() {
+      document.getElementById('funnel-overlay').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Klick außerhalb schließt Modal
+    document.getElementById('funnel-overlay').addEventListener('click', function(e) {
+      if (e.target === this) closeFunnel();
+    });
+
+    // ESC schließt Modal
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeFunnel();
+    });
+
+    function updateProgress() {
+      const prog = document.getElementById('prog');
+      prog.innerHTML = '';
+      STEPS.forEach(function(_, i) {
+        const seg = document.createElement('div');
+        seg.className = 'prog-seg' + (i < current ? ' done' : i === current ? ' active' : '');
+        prog.appendChild(seg);
+      });
+    }
+
+    function renderStep() {
+      updateProgress();
+      const container = document.getElementById('step-container');
+      container.className = '';
+      void container.offsetWidth;
+      container.className = 'fade-in';
+
+      const s = STEPS[current];
+      let html = '<div class="step-label">' + s.label + '</div>'
+               + '<div class="step-heading">' + s.heading.replace('\n', '<br>') + '</div>';
+
+      if (s.sub) html += '<div class="step-sub">' + s.sub + '</div>';
+
+      // ── STEP 1: Level ──
+      if (s.id === 'level') {
+        const levels = [
+          { ico: '🖊', t: 'Absoluter Anfänger', d: 'Noch nie tätowiert' },
+          { ico: '✏️', t: 'Einsteiger',          d: 'Erste Versuche gemacht' },
+          { ico: '🎨', t: 'Fortgeschritten',     d: 'Regelmäßige Praxis' },
+          { ico: '⚡', t: 'Profi',               d: 'Studio-Erfahrung vorhanden' }
+        ];
+        html += '<div class="option-grid">';
+        levels.forEach(function(l) {
+          html += '<div class="option-card' + (data.level === l.t ? ' selected' : '') + '" onclick="selectLevel(\'' + l.t + '\')">'
+                + '<div class="option-icon">' + l.ico + '</div>'
+                + '<div class="option-title">' + l.t + '</div>'
+                + '<div class="option-desc">' + l.d + '</div>'
+                + '</div>';
+        });
+        html += '</div>';
+        html += '<button class="btn-primary" id="next-btn" onclick="nextStep()"' + (!data.level ? ' disabled' : '') + '>Weiter</button>';
+        html += trustRow();
+      }
+
+      // ── STEP 2: Ziele ──
+      else if (s.id === 'goals') {
+        const tags = [
+          'Vollzeit Tattoo-Artist werden',
+          'Im Studio arbeiten',
+          'Eigenes Studio eröffnen',
+          'Nebenbei tätowieren',
+          'Technik verbessern',
+          'Zertifikat erwerben'
+        ];
+        html += '<div class="tag-row">';
+        tags.forEach(function(g) {
+          html += '<div class="tag' + (data.goals.indexOf(g) !== -1 ? ' selected' : '') + '" onclick="toggleGoal(\'' + g + '\')">' + g + '</div>';
+        });
+        html += '</div>';
+        html += '<button class="btn-primary" id="next-btn" onclick="nextStep()"' + (data.goals.length === 0 ? ' disabled' : '') + '>Weiter</button>';
+        html += '<button class="btn-back" onclick="prevStep()">← Zurück</button>';
+        html += trustRow();
+      }
+
+      // ── STEP 3: Timeline ──
+      else if (s.id === 'timeline') {
+        const times = [
+          { ico: '🚀', t: 'Sofort',            d: 'In den nächsten 4 Wochen' },
+          { ico: '📅', t: 'In 1–3 Monaten',    d: 'Ich plane gerade' },
+          { ico: '🔭', t: 'In 3–6 Monaten',    d: 'Ich informiere mich noch' },
+          { ico: '💭', t: 'Noch offen',         d: 'Erstmal beraten lassen' }
+        ];
+        html += '<div class="option-grid">';
+        times.forEach(function(ti) {
+          html += '<div class="option-card' + (data.timeline === ti.t ? ' selected' : '') + '" onclick="selectTimeline(\'' + ti.t + '\')">'
+                + '<div class="option-icon">' + ti.ico + '</div>'
+                + '<div class="option-title">' + ti.t + '</div>'
+                + '<div class="option-desc">' + ti.d + '</div>'
+                + '</div>';
+        });
+        html += '</div>';
+        html += '<button class="btn-primary" id="next-btn" onclick="nextStep()"' + (!data.timeline ? ' disabled' : '') + '>Weiter</button>';
+        html += '<button class="btn-back" onclick="prevStep()">← Zurück</button>';
+        html += trustRow();
+      }
+
+      // ── STEP 4: Kontakt ──
+      else if (s.id === 'contact') {
+        html += '<div class="input-group">'
+              + '<label class="input-label">Vorname & Nachname</label>'
+              + '<input class="funnel-input" type="text" id="f-name" placeholder="Max Mustermann" value="' + escHtml(data.name) + '" oninput="data.name=this.value;validateContact()">'
+              + '<div class="err-msg" id="err-name">Bitte gib deinen Namen ein.</div>'
+              + '</div>';
+        html += '<div class="input-group">'
+              + '<label class="input-label">E-Mail-Adresse</label>'
+              + '<input class="funnel-input" type="email" id="f-email" placeholder="max@beispiel.de" value="' + escHtml(data.email) + '" oninput="data.email=this.value;validateContact()">'
+              + '<div class="err-msg" id="err-email">Bitte gib eine gültige E-Mail ein.</div>'
+              + '</div>';
+        html += '<div class="input-group">'
+              + '<label class="input-label">Telefon <span style="color:#444">(optional)</span></label>'
+              + '<input class="funnel-input" type="tel" id="f-phone" placeholder="+49 151 00000000" value="' + escHtml(data.phone) + '" oninput="data.phone=this.value">'
+              + '</div>';
+        html += '<button class="btn-primary" id="next-btn" onclick="submitLead()" disabled>Beratungsgespräch vereinbaren</button>';
+        html += '<button class="btn-back" onclick="prevStep()">← Zurück</button>';
+      }
+
+      // ── STEP 5: Erfolg ──
+      else if (s.id === 'success') {
+        html += '<div class="success-icon">🖊</div>'
+              + '<div class="step-sub" style="text-align:center;margin-bottom:32px;">'
+              + 'Perfekt, <strong style="color:#fff">' + escHtml(data.name) + '</strong>. Wähle jetzt deinen Wunschtermin für das kostenlose Beratungsgespräch mit einem unserer Mentoren.'
+              + '</div>';
+        html += '<a class="calendly-btn" href="' + CALENDLY_URL + '" target="_blank" rel="noopener">Termin im Kalender wählen →</a>';
+        html += '<div class="divider-text">Oder wir melden uns bei dir</div>';
+        html += '<div class="step-sub" style="text-align:center;font-size:13px;">'
+              + 'Wir kontaktieren dich innerhalb von 24h unter<br>'
+              + '<strong style="color:#aaa">' + escHtml(data.email) + '</strong>'
+              + '</div>';
+      }
+
+      container.innerHTML = html;
+
+      // Scroll zurück nach oben im Modal
+      const modal = document.getElementById('funnel-modal');
+      if (modal) modal.scrollTop = 0;
+    }
+
+    // ── Trust-Row Helper ──
+    function trustRow() {
+      return '<div class="trust-row">'
+           + '<div class="trust-item"><div class="trust-num">15+</div><div class="trust-txt">Jahre Erfahrung</div></div>'
+           + '<div class="trust-item"><div class="trust-num">1:1</div><div class="trust-txt">Coaching</div></div>'
+           + '<div class="trust-item"><div class="trust-num">96%</div><div class="trust-txt">Zufriedenheit</div></div>'
+           + '</div>';
+    }
+
+    // ── XSS-Schutz ──
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ── Selections ──
+    function selectLevel(v) {
+      data.level = v;
+      document.querySelectorAll('.option-card').forEach(function(c) {
+        const title = c.querySelector('.option-title');
+        c.classList.toggle('selected', title && title.textContent === v);
+      });
+      const btn = document.getElementById('next-btn');
+      if (btn) btn.disabled = false;
+    }
+
+    function selectTimeline(v) {
+      data.timeline = v;
+      document.querySelectorAll('.option-card').forEach(function(c) {
+        const title = c.querySelector('.option-title');
+        c.classList.toggle('selected', title && title.textContent === v);
+      });
+      const btn = document.getElementById('next-btn');
+      if (btn) btn.disabled = false;
+    }
+
+    function toggleGoal(g) {
+      const idx = data.goals.indexOf(g);
+      if (idx === -1) data.goals.push(g); else data.goals.splice(idx, 1);
+      document.querySelectorAll('.tag').forEach(function(t) {
+        t.classList.toggle('selected', data.goals.indexOf(t.textContent.trim()) !== -1);
+      });
+      const btn = document.getElementById('next-btn');
+      if (btn) btn.disabled = data.goals.length === 0;
+    }
+
+    function validateContact() {
+      const nameEl  = document.getElementById('f-name');
+      const emailEl = document.getElementById('f-email');
+      const btn     = document.getElementById('next-btn');
+      const nameOk  = nameEl  && nameEl.value.trim().length >= 2;
+      const emailOk = emailEl && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value);
+      if (btn) btn.disabled = !(nameOk && emailOk);
+    }
+
+    function nextStep() {
+      if (current < STEPS.length - 1) { current++; renderStep(); }
+    }
+
+    function prevStep() {
+      if (current > 0) { current--; renderStep(); }
+    }
+
+    function submitLead() {
+      const nameEl  = document.getElementById('f-name');
+      const emailEl = document.getElementById('f-email');
+      const errN    = document.getElementById('err-name');
+      const errE    = document.getElementById('err-email');
+      let ok = true;
+
+      if (!nameEl || nameEl.value.trim().length < 2) {
+        if (nameEl)  nameEl.classList.add('error');
+        if (errN)    errN.style.display = 'block';
+        ok = false;
+      } else {
+        if (nameEl)  nameEl.classList.remove('error');
+        if (errN)    errN.style.display = 'none';
+      }
+
+      if (!emailEl || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value)) {
+        if (emailEl) emailEl.classList.add('error');
+        if (errE)    errE.style.display = 'block';
+        ok = false;
+      } else {
+        if (emailEl) emailEl.classList.remove('error');
+        if (errE)    errE.style.display = 'none';
+      }
+
+      if (ok) {
+        data.name  = nameEl.value.trim();
+        data.email = emailEl.value.trim();
+        data.phone = document.getElementById('f-phone') ? document.getElementById('f-phone').value : '';
+
+        // ── Hier Lead weiterverarbeiten ──────────────────
+        // Option 1: Formspree (einfach, kein Backend nötig)
+        //   fetch('https://formspree.io/f/DEIN_CODE', {
+        //     method: 'POST', headers: {'Content-Type':'application/json'},
+        //     body: JSON.stringify(data)
+        //   });
+        //
+        // Option 2: Eigenes Webhook / Make / Zapier
+        //   fetch('https://hook.eu1.make.com/DEIN_HOOK', {
+        //     method: 'POST', headers: {'Content-Type':'application/json'},
+        //     body: JSON.stringify(data)
+        //   });
+        // ─────────────────────────────────────────────────
+
+        current++;
+        renderStep();
+      }
+    }
+  </script>
+
+</body>
+</html>
